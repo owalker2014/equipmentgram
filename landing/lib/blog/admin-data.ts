@@ -1,5 +1,5 @@
 // Everything the Blog studio screens read and write.
-// This file runs in the browser, as the signed-in admin. Firebase's rules
+// This file runs in the browser, as the signed-in person. Firebase's rules
 // decide what is allowed: see "Database rules" in the manual.
 
 import {
@@ -31,7 +31,7 @@ export type Progress = (done: number, total: number) => void;
 export function friendlyError(error: unknown): string {
   const code = String((error as any)?.code || "");
   if (code.includes("permission-denied")) {
-    return "Firebase refused this. Check that you are signed in with an admin account and that the blog's database rules are published (see the manual, Part 4).";
+    return "Firebase refused this. Check that your account has access to the Blog studio and that the blog's database rules are published (see the manual, Part 4).";
   }
   if (code.includes("unauthenticated")) return "You are signed out. Sign in again and retry.";
   if (code.includes("unavailable") || code.includes("deadline-exceeded")) {

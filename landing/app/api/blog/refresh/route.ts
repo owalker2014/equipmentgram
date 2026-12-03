@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 // POST /api/blog/refresh
 //
-// The admin screens call this right after you publish, update, unpublish or
+// The Blog studio calls this right after you publish, update, unpublish or
 // delete, so the public pages are rebuilt on their next visit instead of up to
 // a minute later. It can do exactly one thing: mark blog pages as out of date.
 // It reads nothing and changes nothing in the database, which is why it needs

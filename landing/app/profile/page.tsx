@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/lib/authContext";
 import { useGetUser } from "@/lib/network/users";
-import { Avatar, Badge, CheckIcon } from "@mantine/core";
+import { Avatar, CheckIcon } from "@mantine/core";
 import {
   IconCheck,
   IconHome,
@@ -26,9 +26,6 @@ const MyProfile = (props: Props) => {
           src={userData?.photoURL}
           radius="xl"
         />
-        <Badge color="blue" variant="light" className="mx-6">
-          {userData?.type}
-        </Badge>
         <div className="py-4 px-6 text-center">
           <h1 className="text-2xl font-semibold text-gray-800">
             {userData?.display_name}

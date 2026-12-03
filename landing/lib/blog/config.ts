@@ -38,12 +38,12 @@ export const CTA_SECOND_LABEL = "How it works";
 export const CTA_SECOND_URL = "/how-it-works";
 
 // Names of the places in the database (Firestore collections) the blog uses.
-export const POSTS = "blog_posts"; // your working copies, drafts included. Admins only.
+export const POSTS = "blog_posts"; // your working copies, drafts included. Only for people with access to the Blog studio.
 export const LIVE = "blog_live"; // the published copy of each post. Anyone can read.
 export const CARDS = "blog_cards"; // a small summary of each published post, for lists. Anyone can read.
 export const CATEGORIES = "blog_categories"; // Anyone can read.
 export const META = "blog_meta"; // page boundaries and counts for the lists. Anyone can read.
-export const TEMPLATES = "blog_templates"; // saved bulk-page templates. Admins only.
+export const TEMPLATES = "blog_templates"; // saved bulk-page templates. Only for people with access to the Blog studio.
 
 // Words that cannot be used as a post address because the blog uses them itself.
 export const RESERVED_SLUGS = ["page", "category", "feed.xml", "feed", "new", "edit"];

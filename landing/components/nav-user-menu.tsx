@@ -1,14 +1,14 @@
 "use client";
 
 import { signOut, useAuth } from "@/lib/authContext";
-import { UserType, useGetUser } from "@/lib/network/users";
+import { useGetUser } from "@/lib/network/users";
+import { canUseStudio } from "@/lib/studio/access";
 import { Avatar, Group, Menu, Text, UnstyledButton, rem } from "@mantine/core";
 import {
   IconLayoutDashboard,
   IconLogout,
   IconPencil,
   IconUser,
-  IconUserBolt,
 } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import React, { forwardRef } from "react";
@@ -28,7 +28,6 @@ const NavUserMenu = () => {
         <UserButton
           image={userData?.photoURL!}
           name={userData?.display_name!}
-          userType={userData?.type!}
         />
       </Menu.Target>
       <Menu.Dropdown>
@@ -46,17 +45,7 @@ const NavUserMenu = () => {
         >
           Dashboard
         </Menu.Item>
-        {userData?.type === UserType.admin && (
-          <Menu.Item
-            onClick={() => router.push("/admin/inspection-requests")}
-            leftSection={
-              <IconUserBolt style={{ width: rem(14), height: rem(14) }} />
-            }
-          >
-            Admin
-          </Menu.Item>
-        )}
-        {userData?.type === UserType.admin && (
+        {canUseStudio(userData) && (
           <Menu.Item
             onClick={() => router.push("/studio")}
             leftSection={
@@ -90,12 +79,11 @@ export default NavUserMenu;
 interface UserButtonProps extends React.ComponentPropsWithoutRef<"button"> {
   image: string;
   name: string;
-  userType: string;
   icon?: React.ReactNode;
 }
 
 const UserButton = forwardRef<HTMLButtonElement, UserButtonProps>(
-  ({ image, name, userType, icon, ...others }: UserButtonProps, ref) => (
+  ({ image, name, icon, ...others }: UserButtonProps, ref) => (
     <UnstyledButton
       ref={ref}
       style={{
@@ -108,10 +96,6 @@ const UserButton = forwardRef<HTMLButtonElement, UserButtonProps>(
         <div style={{ flex: 1, textAlign: "right" }}>
           <Text size="sm" fw={500}>
             {name}
-          </Text>
-
-          <Text c="dimmed" size="xs">
-            {userType}
           </Text>
         </div>
 

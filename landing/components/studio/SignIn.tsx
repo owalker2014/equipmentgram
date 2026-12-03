@@ -95,7 +95,7 @@ export default function SignIn() {
           </div>
           <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">EquipmentGram</p>
           <h1 className="text-2xl font-bold text-slate-900">Blog studio</h1>
-          <p className="mt-2 text-sm text-slate-600">Sign in with your EquipmentGram account. Only admin accounts can manage the blog.</p>
+          <p className="mt-2 text-sm text-slate-600">Sign in with your EquipmentGram account. Only accounts that were given access can use the Blog studio.</p>
         </div>
 
         <form onSubmit={withPassword} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
