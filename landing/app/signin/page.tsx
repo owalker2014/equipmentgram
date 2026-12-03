@@ -95,17 +95,25 @@ const Home: NextPage = () => {
   async function updateUserAfterLogin(user: User) {
     const docRef = doc(db, UsersCollection, user.uid);
     const snapshot = await getDoc(docRef);
+    // What is already saved for this account, if it signed in before.
+    const saved = snapshot.data();
 
     const userType = snapshot.exists()
       ? (snapshot?.data()?.type ?? UserType.inspector)
       : UserType.inspector;
 
+    // The value this sign-in brings, or else the saved one. A Google account
+    // brings a name and a picture. An account made with email and password
+    // brings neither, and its name used to be blanked at every sign-in.
+    const keep = (fromSignIn: string | null, savedValue: unknown) =>
+      (fromSignIn ?? (typeof savedValue === "string" ? savedValue : null))!;
+
     await mutateAsync({
       user_id: user.uid,
-      email: user?.email!,
-      display_name: user?.displayName!,
-      photoURL: user?.photoURL!,
-      phoneNumber: user?.phoneNumber!,
+      email: keep(user.email, saved?.email),
+      display_name: keep(user.displayName, saved?.display_name),
+      photoURL: keep(user.photoURL, saved?.photoURL),
+      phoneNumber: keep(user.phoneNumber, saved?.phoneNumber),
       type: userType,
       emailVerified: user?.emailVerified!,
     });

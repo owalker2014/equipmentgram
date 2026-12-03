@@ -1,26 +1,28 @@
 "use client";
 
-// The blog's own studio, at /studio. It is separate from the site's
-// /admin area: its own sign-in screen, its own menu, its own look.
+// The Blog studio, at /studio: its own sign-in screen, its own menu, its own
+// look. Since the old /admin area was retired in November 2026 it is the
+// website's only back office, and it also holds the People page.
 //
 // This file decides what a visitor to any /studio address sees:
-//   not signed in          -> the sign-in screen
-//   signed in, not an admin -> a short "no access" message
-//   signed in as an admin   -> the menu on the left and the screen they asked for
+//   not signed in           -> the sign-in screen
+//   signed in, no access    -> a short "no access" message
+//   signed in, with access  -> the menu on the left and the screen they asked for
 //
-// It only decides what is drawn. What an account may read or change is
-// enforced by the database rules, whatever this file does.
+// Who has access is decided in lib/studio/access.ts. This file only decides
+// what is drawn. Protecting the data itself is the job of the database rules.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button, Loader } from "@mantine/core";
-import { IconArticle, IconCategory, IconExternalLink, IconHome, IconLogout, IconMenu2, IconPlugConnected, IconPlus, IconTableImport, IconX } from "@tabler/icons-react";
+import { IconArticle, IconCategory, IconExternalLink, IconHome, IconLogout, IconMenu2, IconPlugConnected, IconPlus, IconTableImport, IconUsers, IconX } from "@tabler/icons-react";
 import { getAuth } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore/lite";
 import { signOut, useAuth } from "@/lib/authContext";
 import { blogDb } from "@/lib/blog/firebase";
 import firebaseApp from "@/lib/firebaseConfig/init";
+import { canUseStudio } from "@/lib/studio/access";
 import SignIn from "./SignIn";
 
 const MENU = [
@@ -28,10 +30,11 @@ const MENU = [
   { href: "/studio/posts", label: "Posts", icon: IconArticle },
   { href: "/studio/categories", label: "Categories", icon: IconCategory },
   { href: "/studio/bulk", label: "Bulk pages", icon: IconTableImport },
+  { href: "/studio/people", label: "People", icon: IconUsers },
   { href: "/studio/status", label: "Status check", icon: IconPlugConnected },
 ];
 
-type Access = "checking" | "admin" | "denied" | "error";
+type Access = "checking" | "allowed" | "denied" | "error";
 
 function Centered({ children }: { children: ReactNode }) {
   return <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4">{children}</div>;
@@ -45,7 +48,7 @@ export default function StudioShell({ children }: { children: ReactNode }) {
   const [access, setAccess] = useState<Access>("checking");
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Is this account an admin? The answer is the "type" field of its record in "users".
+  // May this account use the studio? The answer is in its record in "users".
   useEffect(() => {
     let current = true;
     if (!uid) {
@@ -55,7 +58,7 @@ export default function StudioShell({ children }: { children: ReactNode }) {
     setAccess("checking");
     getDoc(doc(blogDb, "users", uid))
       .then((snap) => {
-        if (current) setAccess(snap.exists() && snap.data()?.type === "admin" ? "admin" : "denied");
+        if (current) setAccess(snap.exists() && canUseStudio(snap.data()) ? "allowed" : "denied");
       })
       .catch(() => {
         if (current) setAccess("error");
@@ -92,14 +95,14 @@ export default function StudioShell({ children }: { children: ReactNode }) {
     );
   }
 
-  if (access !== "admin") {
+  if (access !== "allowed") {
     return (
       <Centered>
         <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
           <h1 className="text-xl font-bold text-slate-900">{access === "denied" ? "This account cannot manage the blog" : "Your account could not be checked"}</h1>
           <p className="mt-2 text-sm text-slate-600">
             {access === "denied"
-              ? `You are signed in as ${email || "an account"}, which does not have the admin role. Sign in with an admin account, or ask an admin to change this account's role under Admin, then Users.`
+              ? `You are signed in as ${email || "an account"}, which does not have access to the Blog studio. Sign in with an account that has access, or ask someone who has access to add this account on the People page of the Blog studio.`
               : "The database did not answer. Check your connection and reload the page."}
           </p>
           <div className="mt-5 flex justify-center gap-3">
